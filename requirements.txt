@@ -1,0 +1,7 @@
+playwright>=1.40.0
+pyotp>=2.9.0
+requests>=2.31.0
+python-dateutil>=2.8.0
+# Only needed if using server.py:
+fastapi>=0.104.0
+uvicorn>=0.24.0
