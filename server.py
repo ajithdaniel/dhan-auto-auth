@@ -4,10 +4,10 @@ Drop into any project — provides /auth/status, /auth/refresh, /auth/token endp
 
 Usage:
     # Set env vars
-    export DHAN_CLIENT_ID=1105137599
+    export DHAN_CLIENT_ID=your_client_id
     export DHAN_API_KEY=xxx
     export DHAN_API_SECRET=xxx
-    export DHAN_MOBILE=9003xxxxxx
+    export DHAN_MOBILE=your_mobile_number
     export DHAN_TOTP_SECRET=BASE32SECRET
     export DHAN_PIN=123456  # optional
 

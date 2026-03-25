@@ -5,10 +5,10 @@ from dhan_auth import DhanAuth
 
 # Initialize (reads from token.json if exists)
 auth = DhanAuth(
-    client_id="1105137599",
+    client_id="your_client_id",
     api_key="your_app_id",
     api_secret="your_app_secret",
-    mobile="9003xxxxxx",
+    mobile="your_mobile_number",
     totp_secret="YOUR_BASE32_TOTP_SECRET",
     pin="123456",
     token_file="data/token.json",
@@ -23,7 +23,7 @@ print(f"Expires: {token_data.get('expires_at')}")
 from dhanhq import dhanhq
 
 access_token = auth.token()  # auto-refreshes if expired
-dhan = dhanhq("1105137599", access_token)
+dhan = dhanhq("your_client_id", access_token)
 data = dhan.intraday_minute_data(
     security_id="13", exchange_segment="IDX_I",
     instrument_type="INDEX", from_date="2026-03-26",

@@ -22,10 +22,10 @@ pip install playwright pyotp requests python-dateutil
 playwright install chromium
 
 # Set credentials
-export DHAN_CLIENT_ID=1105137599
+export DHAN_CLIENT_ID=your_client_id
 export DHAN_API_KEY=your_oauth_app_id
 export DHAN_API_SECRET=your_oauth_app_secret
-export DHAN_MOBILE=9003xxxxxx
+export DHAN_MOBILE=your_mobile_number
 export DHAN_TOTP_SECRET=YOUR_BASE32_SECRET
 ```
 
@@ -33,10 +33,10 @@ export DHAN_TOTP_SECRET=YOUR_BASE32_SECRET
 from dhan_auth import DhanAuth
 
 auth = DhanAuth(
-    client_id="1105137599",
+    client_id="your_client_id",
     api_key="your_app_id",
     api_secret="your_app_secret",
-    mobile="9003xxxxxx",
+    mobile="your_mobile_number",
     totp_secret="YOUR_BASE32_SECRET",
 )
 
@@ -45,7 +45,7 @@ token = auth.token()
 
 # Use with dhanhq
 from dhanhq import dhanhq
-dhan = dhanhq("1105137599", token)
+dhan = dhanhq("your_client_id", token)
 ```
 
 ## How It Works

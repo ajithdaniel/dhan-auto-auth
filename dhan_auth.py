@@ -10,11 +10,11 @@ Usage:
     from dhan_auth import DhanAuth
 
     auth = DhanAuth(
-        client_id="1105137599",
+        client_id="your_client_id",
         api_key="your_app_id",
         api_secret="your_app_secret",
-        mobile="9003xxxxxx",
-        totp_secret="BASE32SECRET",
+        mobile="your_mobile",
+        totp_secret="your_base32_secret",
         pin="123456",  # optional
     )
 
@@ -312,20 +312,59 @@ class DhanAuth:
 
     def _enter_pin(self, page) -> bool:
         if not self.pin:
+            logger.warning("PIN page detected but no PIN configured")
             return False
         try:
             page.wait_for_timeout(2000)
+            logger.info(f"Entering PIN ({len(self.pin)} digits)...")
+
+            # Strategy 1: password-type inputs
             inputs = page.locator('input[type="password"]:visible')
             if inputs.count() >= 4:
                 for i, d in enumerate(self.pin):
                     if i < inputs.count():
-                        inputs.nth(i).fill(d)
+                        inputs.nth(i).click()
+                        inputs.nth(i).press_sequentially(d)
                         page.wait_for_timeout(50)
+                page.wait_for_timeout(500)
                 self._click_button(page)
                 return True
+
+            # Strategy 2: small tel/text inputs (Dhan uses type=tel for PIN too)
+            all_inp = page.evaluate('''() => Array.from(document.querySelectorAll('input'))
+                .filter(el => el.offsetParent !== null)
+                .map(el => ({w: el.getBoundingClientRect().width, p: el.placeholder}))''')
+            small = [x for x in all_inp if 20 < x["w"] < 80 and not x["p"]]
+
+            if len(small) >= 4:
+                loc = page.locator("input:visible")
+                filled = 0
+                for idx in range(loc.count()):
+                    if filled >= len(self.pin):
+                        break
+                    inp = loc.nth(idx)
+                    try:
+                        bbox = inp.bounding_box()
+                        ph = inp.get_attribute("placeholder") or ""
+                        if bbox and 20 < bbox["width"] < 80 and not ph:
+                            inp.click()
+                            page.wait_for_timeout(50)
+                            inp.press_sequentially(self.pin[filled])
+                            page.wait_for_timeout(100)
+                            filled += 1
+                    except Exception:
+                        continue
+                if filled >= 4:
+                    logger.info(f"Entered PIN in {filled} boxes")
+                    page.wait_for_timeout(500)
+                    self._click_button(page)
+                    return True
+
+            logger.warning("No PIN inputs found")
+            return False
         except Exception as e:
             logger.error(f"PIN failed: {e}")
-        return False
+            return False
 
     def _browser_login(self, consent_url: str, headless: bool = True) -> Optional[str]:
         from playwright.sync_api import sync_playwright
